@@ -1,0 +1,39 @@
+name: Phase 2 - Deploy Web
+
+on:
+  workflow_run:
+    params:
+      target:
+        description: 'Target platform from Phase 1'
+        required: true
+        type: string
+    types: [completed]
+
+jobs:
+  phase-2:
+    name: Deploy to Web
+    needs: phase-1
+    if: ${{ github.event.params.target == 'web' || github.event.params.target == 'all' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download dist artifact from Phase 1
+        uses: actions/download-artifact@v4
+        with:
+          name: tgdrive-web-dist
+          path: ./dist
+
+      - name: Deploy to web (placeholder)
+        run: |
+          echo "🌐 Deploying to web..."
+          # Add your web deployment steps here:
+          # - Vercel deployment
+          # - Netlify deployment
+          # - Cloudflare Pages
+          # etc.
+
+      - name: Phase 2 Complete
+        run: echo "✅ Phase 2: Web deployment complete"
+
+    # Pass target to downstream workflows if needed
+    outputs:
+      deploy-status: "success"

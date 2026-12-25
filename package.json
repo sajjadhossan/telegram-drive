@@ -1,0 +1,46 @@
+{
+  "name": "tgdrive-mtproto",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Cross-platform Telegram MTProto Personal Cloud Drive with auto-created private supergroup and forum-topic folders",
+  "main": "electron/main.cjs",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "electron:dev": "vite build && electron .",
+    "electron:pack:win": "npm run build && electron-builder --win --x64",
+    "electron:pack:mac-intel": "npm run build && electron-builder --mac --x64",
+    "electron:pack:mac-arm64": "npm run build && electron-builder --mac --arm64",
+    "cap:sync": "npm run build && npx cap sync android"
+  },
+  "dependencies": {
+    "big-integer": "^1.6.52",
+    "buffer": "^6.0.3",
+    "lucide-react": "^0.469.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "telegram": "^2.26.22"
+  },
+  "devDependencies": {
+    "@capacitor/android": "^6.2.0",
+    "@capacitor/cli": "^6.2.0",
+    "@capacitor/core": "^6.2.0",
+    "@types/node": "^22.10.2",
+    "@types/react": "^18.3.18",
+    "@types/react-dom": "^18.3.5",
+    "@vitejs/plugin-react": "^4.7.0",
+    "autoprefixer": "^10.4.20",
+    "electron": "^33.3.1",
+    "electron-builder": "^25.1.8",
+    "postcss": "^8.4.49",
+    "tailwindcss": "^3.4.17",
+    "typescript": "^5.7.2",
+    "vite": "^6.0.7",
+    "vitest": "^2.1.8"
+  }
+}

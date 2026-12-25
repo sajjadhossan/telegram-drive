@@ -1,0 +1,50 @@
+name: Phase 1 - Build & Upload Dist
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+jobs:
+  phase-1:
+    name: Build Project & Upload Dist
+    runs-on: ubuntu-latest
+    outputs:
+      build-dist-path: ${{ steps.build.outputs.dist-path }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run TypeCheck
+        run: npm run typecheck
+
+      - name: Run Tests
+        run: npm test
+
+      - name: Build Project
+        id: build
+        run: |
+          npm run build
+          # Get the dist directory path relative to repo root
+          DIST_PATH="dist"
+          echo "dist-path=$DIST_PATH" >> $GITHUB_OUTPUT
+
+      - name: Upload Dist Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: tgdrive-web-dist
+          path: ${{ steps.build.outputs.dist-path }}
+
+      - name: Phase 1 Complete
+        run: echo "✅ Phase 1: Build complete, dist artifact uploaded"

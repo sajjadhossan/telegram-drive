@@ -1,0 +1,67 @@
+name: Phase 3 - Build Desktop & Create Release
+
+on:
+  workflow_run:
+    params:
+      target:
+        description: 'Target platform from Phase 1'
+        required: true
+        type: string
+    types: [completed]
+
+jobs:
+  phase-3:
+    name: Build Desktop & Create Release
+    needs: phase-1
+    if: ${{ github.event.params.target == 'windows' || github.event.params.target == 'macos-intel' || github.event.params.target == 'macos-arm64' || github.event.params.target == 'all' }}
+    runs-on: windows-latest
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build Electron
+        run: npm run build
+
+      - name: Build Windows
+        if: ${{ github.event.params.target == 'windows' || github.event.params.target == 'all' }}
+        run: npm run electron:pack:win
+
+      - name: Build macOS Intel
+        if: ${{ github.event.params.target == 'macos-intel' || github.event.params.target == 'all' }}
+        run: npm run electron:pack:mac-intel
+
+      - name: Build macOS Apple Silicon
+        if: ${{ github.event.params.target == 'macos-arm64' || github.event.params.target == 'all' }}
+        run: npm run electron:pack:mac-arm64
+
+      - name: Upload Windows Artifact
+        if: ${{ github.event.params.target == 'windows' || github.event.params.target == 'all' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: tgdrive-windows-x64
+          path: release/*windows*.*
+
+      - name: Upload macOS Artifacts
+        if: ${{ github.event.params.target == 'macos-intel' || github.event.params.target == 'macos-arm64' || github.event.params.target == 'all' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: tgdrive-macos
+          path: release/
+
+      - name: Phase 3 Complete
+        run: |
+          echo "✅ Phase 3: Desktop builds complete"
+          echo "Built artifacts:"
+          Get-ChildItem -Path release -Recurse | Select-Object Name, Length

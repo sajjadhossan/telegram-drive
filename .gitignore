@@ -1,0 +1,39 @@
+# Dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# Build outputs
+dist/
+dist-electron/
+release/
+build/
+coverage/
+
+# Environment & Secrets
+.env
+.env.local
+.env.*.local
+*.session
+*.keystore
+*.jks
+*.p12
+*.mobileprovision
+
+# Platform artifacts
+android/app/build/
+android/.gradle/
+android/local.properties
+*.apk
+*.aab
+*.dmg
+*.exe
+*.AppImage
+
+# Logs & OS
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

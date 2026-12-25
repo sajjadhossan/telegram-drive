@@ -1,0 +1,33 @@
+{
+  "appId": "com.tgdrive.mtproto",
+  "productName": "TGDrive MTProto",
+  "directories": {
+    "output": "release"
+  },
+  "files": [
+    "dist/**/*",
+    "electron/**/*",
+    "app-version.json",
+    "package.json"
+  ],
+  "win": {
+    "target": [
+      { "target": "nsis", "arch": ["x64"] },
+      { "target": "zip", "arch": ["x64"] }
+    ],
+    "artifactName": "tgdrive-v${version}-windows-${arch}.${ext}"
+  },
+  "mac": {
+    "category": "public.app-category.productivity",
+    "target": [
+      { "target": "dmg", "arch": ["x64", "arm64"] },
+      { "target": "zip", "arch": ["x64", "arm64"] }
+    ],
+    "artifactName": "tgdrive-v${version}-macos-${arch}.${ext}",
+    "identity": null
+  },
+  "nsis": {
+    "oneClick": false,
+    "allowToChangeInstallationDirectory": true
+  }
+}

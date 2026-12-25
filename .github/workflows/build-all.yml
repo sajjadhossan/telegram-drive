@@ -1,0 +1,142 @@
+name: Build TGDrive Multi-Platform
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      target:
+        description: 'Select platform build target'
+        required: true
+        default: 'all'
+        type: choice
+        options:
+          - all
+          - web
+          - android
+          - windows
+          - macos-intel
+          - macos-arm64
+
+permissions:
+  contents: write
+
+jobs:
+  web:
+    name: Build & Test Web
+    if: github.event_name == 'push' || inputs.target == 'all' || inputs.target == 'web'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+      - name: Upload Web dist artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: tgdrive-web-dist
+          path: dist/
+
+  android:
+    name: Build Android APK
+    if: github.event_name == 'push' || inputs.target == 'all' || inputs.target == 'android'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - run: npm ci
+      - run: npm run build
+      - name: Prepare Capacitor Android project
+        run: |
+          if [ ! -d "android" ]; then
+            npx cap add android
+          fi
+          npx cap sync android
+      - name: Read synchronized version
+        id: ver
+        run: |
+          VERSION=$(node -p "require('./app-version.json').version")
+          CODE=$(node -p "require('./app-version.json').versionCode")
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "code=$CODE" >> "$GITHUB_OUTPUT"
+      - name: Build Android Release APK
+        working-directory: android
+        run: ./gradlew assembleRelease
+      - name: Rename APK artifact
+        run: |
+          APK_SRC=$(find android/app/build/outputs/apk/release -name "*.apk" | head -n 1)
+          if [ -z "$APK_SRC" ]; then
+            echo "APK output not found!"
+            exit 1
+          fi
+          DEST="tgdrive-v${{ steps.ver.outputs.version }}-build${{ steps.ver.outputs.code }}-android.apk"
+          cp "$APK_SRC" "$DEST"
+          echo "APK_DEST=$DEST" >> "$GITHUB_ENV"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.APK_DEST }}
+          path: ${{ env.APK_DEST }}
+
+  windows:
+    name: Build Windows x64
+    if: github.event_name == 'push' || inputs.target == 'all' || inputs.target == 'windows'
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run electron:pack:win
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tgdrive-windows-x64
+          path: release/*windows*.*
+
+  macos-intel:
+    name: Build macOS Intel (x86_64)
+    if: github.event_name == 'push' || inputs.target == 'all' || inputs.target == 'macos-intel'
+    runs-on: macos-13
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run electron:pack:mac-intel
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tgdrive-macos-x64-unsigned
+          path: release/*x64*.*
+
+  macos-arm64:
+    name: Build macOS Apple Silicon (arm64)
+    if: github.event_name == 'push' || inputs.target == 'all' || inputs.target == 'macos-arm64'
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run electron:pack:mac-arm64
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tgdrive-macos-arm64-unsigned
+          path: release/*arm64*.*
