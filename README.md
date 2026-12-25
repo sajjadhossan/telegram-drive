@@ -1,50 +1,100 @@
-# TGDrive MTProto — Personal Cloud Drive
+# Telegram MTProto Drive
 
-A cross-platform **Telegram MTProto Personal Cloud Drive** built with React, TypeScript, Vite, Electron, Capacitor, and GramJS (`telegram`).
+A Python-based Telegram drive solution using MTProto protocol. This project provides:
 
-> Uses the **Telegram MTProto Client API** directly (no Bot API). Files are **never** stored in *Saved Messages* — the app automatically detects or creates a dedicated **private supergroup** (`[TGDrive-Storage-v1]`) with **Forum Topics**, mapping every Drive folder to a separate topic.
+## Features
 
----
+- 🔐 Secure Telegram authentication via MTProto
+- 📁 File organization by chat/channels
+- 📥 Automatic media download
+- 🌐 Cross-platform support (Windows, Mac, Linux)
+- 🔄 Session management for persistent connections
 
-## Features (বাংলা ও ইংরেজি)
+## Prerequisites
 
-- **MTProto Client API Auth:** Phone OTP + optional 2FA password, persisted locally as an MTProto `StringSession`.
-- **Auto Private Storage Supergroup:** On login, scans dialogs for an existing private supergroup tagged with `[TGDrive-Storage-v1]` (explicitly ignores *Saved Messages* and public channels). If missing, automatically calls `channels.CreateChannel` (`megagroup: true, forum: true`) and creates starter folder topics (`Documents`, `Photos`, `Videos`, `Audio`, `Archives`).
-- **Forum Topics as Folders:** Every Drive folder maps directly to a Telegram Forum Topic (`channels.GetForumTopics`, `channels.CreateForumTopic`).
-- **Multi-Part Large File Engine:**
-  - Enforces Telegram's limits: **2,000 MiB (~2 GB)** for Free accounts and **4,000 MiB (~4 GB)** for Premium accounts.
-  - Uses **512 KiB** parts with `upload.SaveBigFilePart` (>10 MiB) and `upload.SaveFilePart` (≤10 MiB).
-  - Bounded parallel workers (1–4 configurable), live speed/part progress, Pause / Resume / Cancel.
-- **FloodWait & Transient Retry:** Automatically parses `FLOOD_WAIT_X`, `FLOOD_PREMIUM_WAIT_X`, and `SLOWMODE_WAIT_X`, displays live countdown status, waits `X + 1s`, and retries with bounded exponential backoff on transient errors.
-- **Soft Delete / Trash:** Files move to local Trash first; restore anytime or permanently delete from the Telegram supergroup with confirmation.
-- **Bangla (default) + English UI**, Light/Dark/System themes, mobile bottom nav (5 menus) & desktop sidebar.
+1. **Telegram API Credentials**
+   - Go to [my.telegram.org](https://my.telegram.org)
+   - Sign in with your Telegram account
+   - Go to "API Development" section
+   - Create a new application
+   - Note down `api_id` and `api_hash`
 
----
+2. **Python 3.8+** installed
 
-## Setup & Local Commands
+## Installation
 
 ```bash
-npm install
-npm run typecheck
-npm test
-npm run build
-npm run dev
+# 1. Clone or download this repository
+git clone <your-repo-url> telegram-drive
+cd telegram-drive
+
+# 2. Install dependencies
+pip install -r requirements.txt
+
+# 3. Configure API credentials
+# Copy the .env template and fill in your credentials
+cp .env.example .env  # or edit .env manually
+
+# Edit the .env file with your credentials:
+# - API_ID: Your Telegram API ID (integer)
+# - API_HASH: Your Telegram API Hash (string)
+# - PHONE: Your phone number with country code (e.g., +8801234567890)
 ```
 
-Obtain your own `API_ID` and `API_HASH` from [https://my.telegram.org](https://my.telegram.org). Enter them on the login screen or put them in `.env` (see `.env.example`). Never commit `.env` or session files.
+## Usage
 
----
+### First-time Login
 
-## Multi-Platform Builds (GitHub Actions)
+```bash
+python telegram_login.py
+```
 
-Trigger `.github/workflows/build-all.yml` manually (`workflow_dispatch`) or push a `v*` tag:
+This will:
+- Connect to Telegram
+- Request verification code (sent to your phone via SMS)
+- Save session for future use
+- List your recent chats
 
-| Platform | Target | Output Artifact |
-| --- | --- | --- |
-| Web | Vite static bundle | `tgdrive-web-dist` |
-| Android | Capacitor APK (Java 21) | `tgdrive-v<version>-build<code>-android.apk` |
-| Windows PC | Electron NSIS + ZIP (`x64`) | `tgdrive-windows-x64` |
-| macOS Intel | Electron DMG + ZIP (`x86_64`) | `tgdrive-macos-x64-unsigned` |
-| macOS Apple Silicon | Electron DMG + ZIP (`arm64`) | `tgdrive-macos-arm64-unsigned` |
+### Subsequent Runs
 
-> **macOS unsigned note:** Without Apple Developer signing/notarization secrets, builds are marked unsigned. Run `xattr -cr "/Applications/TGDrive MTProto.app"` on macOS if Gatekeeper blocks first launch.
+After the first successful login, the session is saved automatically. You can run the script again without re-entering the verification code:
+
+```bash
+python telegram_login.py
+```
+
+### Full Drive Functionality
+
+To run the complete drive sync functionality:
+
+```bash
+python telegram_drive.py
+```
+
+(See `telegram_drive_sync.py` for the full implementation)
+
+## Project Structure
+
+```
+TelegramDrive/
+├── .env                  # API credentials (do not commit!)
+├── requirements.txt      # Python dependencies
+├── telegram_login.py     # Login and session management
+├── telegram_drive_sync.py # Full drive synchronization
+├── TelegramDrive/        # Downloaded files folder (gitignored)
+│   ├── Mobile/           # Mobile device files
+│   ├── Computer/         # Computer files
+│   └── MacBook/          # MacBook files
+└── README.md            # This file
+```
+
+## Notes
+
+- The session file (`telegram_drive_session.session`) is created automatically after first login
+- Keep your `.env` file secure - it contains your API credentials
+- Files are organized under `TelegramDrive/` folder by chat/channel name
+- Media files are downloaded with their original filenames from Telegram
+
+## License
+
+This project is licensed under the MIT License - see the LICENSE file for details.

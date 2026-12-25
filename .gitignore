@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # Dependencies
 node_modules/
 .pnp
@@ -37,3 +38,23 @@ npm-debug.log*
 Thumbs.db
 .vscode/
 .idea/
+=======
+# Session file - contains authentication credentials
+telegram_drive_session.session
+
+# Downloaded files folder (populated after running the drive)
+TelegramDrive/
+
+# Python bytecode
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Environment variables (should not be committed)
+.env
+
+# OS generated files
+.DS_Store
+Thumbs.db
+>>>>>>> 10e1cd66e86a2ba3b26837bcedd191024b97a663
